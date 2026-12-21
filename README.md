@@ -12,10 +12,12 @@
 | 文件 | 说明 |
 | ---- | ---- |
 | `k3-com260-minimal.json` | K3 COM260 板卡，最小配置 |
+| `k3-com260-voicekit.json` | K3 COM260 本地语音 SDK、命令行工具和服务。通过 `components/voice_kit/package.xml` 引入音频及五个语音模型组件 |
 | `k3-com260-kit-humanoid-linglong.json` | 灵龙人形机器人，MuJoCo 仿真与 whole_body 实机链 |
 | `k3-com260-lekiwi.json` | K3 COM260，lekiwi 产品配置 |
 | `k3-com260-diablo.json` | K3 COM260，diablo 产品配置 |
 | `k3-com260-unitree-go2.json` | Go2 ROS 2 应用，大核 ONNX 推理、M8010-A 电机、IMU、SBUS 和 LED |
+| `k3-com260-unitree-go2-agent.json` | 沿用 Go2 运控和外设选项，一次构建 VoiceKit、Intent、Omni Agent、MPP 消息、快照节点和 Go2 ROS 2 应用 |
 
 ## 如何使用
 
@@ -30,6 +32,33 @@ lunch k3-com260-minimal
 # 或通过环境变量（脚本/CI）
 BUILD_TARGET=k3-com260-minimal ./build/build.sh all
 ```
+
+## 单独构建 Omni Agent
+
+Omni Agent 作为通用组件提供，单独构建时无需选择板级目标。原先使用独立目标 `k3-com260-omni-agent` 的工作区请先同步最新的 manifest 和 target，然后从 SDK 根目录执行以下命令。
+
+```bash
+source build/envsetup.sh
+cd components/omni_agent
+mm
+```
+
+生成的 wheel 位于 SDK 根目录下的 `output/staging/share/omni-agent/wheels/`。只需要语音服务时可以选择 `k3-com260-voicekit`。
+
+## Go2 与语音、智能组件一起构建
+
+在 K3 上使用 Robotics manifest 的 `go2-agent` 组。准备好系统依赖后执行以下命令。需要自动安装缺失的系统依赖时，可使用 SDK 的 `AUTO_INSTALL_DEPS=yes`。
+
+```bash
+source build/envsetup.sh
+lunch k3-com260-unitree-go2-agent
+m -j2
+sudo output/rootfs/bin/go2-agent install
+```
+
+使用完整的 `m`，`m -C` 跳过了 Go2 的 ROS 2 包。该目标通过 `enabled_integrations = ["omni_agent"]` 安装本体适配器，校验运控策略和微调版 Laya。构建快照节点需要系统包 `mpp` 和 `libjpeg-dev`。`middleware/ros2/mpp_msgs` 由 manifest 链接到 MPP 仓库。节点不会自动启动。两个 Python wheel 在 `output/rootfs/share/{omni-agent,spacemit-intent}/wheels/`，VoiceKit 和整机工具在 `output/rootfs/bin/`。首次安装后按 `application/ros2/unitree-go2/integrations/omni_agent/README.md` 准备语音模型及本机配置。无慢脑和地图可选择 `install --fast-only`。构建和安装均不会自动启动服务。
+
+导航和定位服务由整机另行提供。仅使用运控请选 `k3-com260-unitree-go2`。更换目标时使用独立工作区或干净的构建输出，避免在同一个 staging 目录混用两种产物。
 
 ## JSON 字段说明
 
