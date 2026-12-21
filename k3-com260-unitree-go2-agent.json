@@ -2,7 +2,7 @@
   "version": "1.0",
   "board": "k3-com260",
   "product": "unitree-go2-agent",
-  "description": "Go2 ROS 2 locomotion with VoiceKit, Omni Agent and verified local intent recognition",
+  "description": "Go2 locomotion, VoiceKit, Omni Agent, local intent recognition and saved-map navigation",
   "enabled_packages": [
     "components/model_zoo/rl",
     "components/peripherals/motor",
@@ -12,7 +12,7 @@
     "components/model_zoo/intent",
     "components/voice_kit",
     "components/omni_agent",
-    "middleware/ros2/mpp_msgs",
+    "middleware/ros2/slam/spacemit-vslam",
     "application/ros2/unitree-go2"
   ],
   "enabled_package_options": {
