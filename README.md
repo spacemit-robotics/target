@@ -17,7 +17,7 @@
 | `k3-com260-lekiwi.json` | K3 COM260，lekiwi 产品配置 |
 | `k3-com260-diablo.json` | K3 COM260，diablo 产品配置 |
 | `k3-com260-unitree-go2.json` | Go2 ROS 2 应用，大核 ONNX 推理、M8010-A 电机、IMU、SBUS 和 LED |
-| `k3-com260-unitree-go2-agent.json` | 沿用 Go2 运控和外设选项，一次构建 VoiceKit、Intent、Omni Agent、MPP 消息、快照节点和 Go2 ROS 2 应用 |
+| `k3-com260-unitree-go2-agent.json` | Go2 运控和外设、VoiceKit、Intent、Omni Agent、快照、双目定位与 PCT/SCAN 导航 |
 
 ## 如何使用
 
@@ -53,12 +53,12 @@ mm
 source build/envsetup.sh
 lunch k3-com260-unitree-go2-agent
 m -j2
-sudo output/rootfs/bin/go2-agent install
+sudo output/rootfs/bin/go2-agent install --fast-only
 ```
 
-使用完整的 `m`，`m -C` 跳过了 Go2 的 ROS 2 包。该目标通过 `enabled_integrations = ["omni_agent"]` 安装本体适配器，校验运控策略和微调版 Laya。构建快照节点需要系统包 `mpp` 和 `libjpeg-dev`。`middleware/ros2/mpp_msgs` 由 manifest 链接到 MPP 仓库。节点不会自动启动。两个 Python wheel 在 `output/rootfs/share/{omni-agent,spacemit-intent}/wheels/`，VoiceKit 和整机工具在 `output/rootfs/bin/`。首次安装后按 `application/ros2/unitree-go2/integrations/omni_agent/README.md` 准备语音模型及本机配置。无慢脑和地图可选择 `install --fast-only`。构建和安装均不会自动启动服务。
+使用完整的 `m`。`middleware/ros2/slam/spacemit-vslam` 的构建脚本负责相机、定位、导航和 `mpp_msgs`，随后编译 Go2 适配器和快照节点。`m -C` 跳过 ROS 2 阶段。生成的两个 wheel 位于 `output/rootfs/share/{omni-agent,spacemit-intent}/wheels/`，VoiceKit 和整机工具位于 `output/rootfs/bin/`。
 
-导航和定位服务由整机另行提供。仅使用运控请选 `k3-com260-unitree-go2`。更换目标时使用独立工作区或干净的构建输出，避免在同一个 staging 目录混用两种产物。
+`--fast-only` 仅为首次安装生成本地语音配置。后续可按 [Go2 Agent 使用指南](https://github.com/spacemit-robotics/unitree-go2/blob/main/docs/omni-agent.md) 启用大模型和地点导航，无需重编译。导航模型、相机标定和场地地图单独准备。构建和安装均不启动服务。仅使用运控请选 `k3-com260-unitree-go2`。不同目标请使用独立的工作区或干净的构建输出。
 
 ## JSON 字段说明
 
