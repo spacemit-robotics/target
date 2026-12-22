@@ -2,7 +2,7 @@
   "version": "1.0",
   "board": "k3-com260",
   "product": "unitree-go2-agent",
-  "description": "Go2 locomotion, VoiceKit, Omni Agent, local intent recognition and saved-map navigation",
+  "description": "Go2 locomotion, VoiceKit, Omni Agent, local intent recognition, navigation and stereo person following",
   "enabled_packages": [
     "components/model_zoo/rl",
     "components/peripherals/motor",
@@ -39,7 +39,8 @@
     },
     "application/ros2/unitree-go2": {
       "enabled_integrations": [
-        "omni_agent"
+        "omni_agent",
+        "person_follow"
       ]
     }
   },
