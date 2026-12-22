@@ -58,7 +58,9 @@ sudo output/rootfs/bin/go2-agent install --fast-only
 
 使用完整的 `m`。`middleware/ros2/slam/spacemit-vslam` 的构建脚本负责相机、定位、导航和 `mpp_msgs`，随后编译 Go2 适配器和快照节点。`m -C` 跳过 ROS 2 阶段。生成的两个 wheel 位于 `output/rootfs/share/{omni-agent,spacemit-intent}/wheels/`，VoiceKit 和整机工具位于 `output/rootfs/bin/`。
 
-`m` 同时准备 YOLOv8n、AVTrack 和与导航共用的 LAS2，首次构建需联网下载权重和 Go 网关依赖。`--fast-only` 生成本地语音配置，配好双目相机与标定即可用语音开启跟随。地点导航还需地图，使用学习特征地图时另备重定位模型。详见 [Go2 Agent 使用指南](https://github.com/spacemit-robotics/unitree-go2/blob/main/docs/omni-agent.md)。
+`m` 同时准备 YOLOv8n、AVTrack 和与导航共用的 LAS2。没有缓存时需联网下载权重和 Go 网关依赖。离线复用时请提前备齐依赖和模型，使用 `GO2_AGENT_OFFLINE=1` 让 Agent 校验已有资源。该选项只控制 Agent 的资源准备。
+
+`--fast-only` 生成本地语音配置，配好双目相机与标定即可用语音开启跟随。地点导航还需地图，使用学习特征地图时另备重定位模型。详见 [Go2 Agent 使用指南](https://github.com/spacemit-robotics/unitree-go2/blob/main/docs/omni-agent.md)。
 
 构建和安装均不启动服务。仅使用运控请选 `k3-com260-unitree-go2`。不同目标请使用独立的工作区或干净的构建输出。
 
