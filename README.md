@@ -16,8 +16,7 @@
 | `k3-com260-kit-humanoid-linglong.json` | 灵龙人形机器人，MuJoCo 仿真与 whole_body 实机链 |
 | `k3-com260-lekiwi.json` | K3 COM260，lekiwi 产品配置 |
 | `k3-com260-diablo.json` | K3 COM260，diablo 产品配置 |
-| `k3-com260-unitree-go2.json` | Go2 ROS 2 应用，大核 ONNX 推理、M8010-A 电机、IMU、SBUS 和 LED |
-| `k3-com260-unitree-go2-agent.json` | Go2 运控和外设、VoiceKit、Intent、Omni Agent、快照、双目定位与 PCT/SCAN 导航 |
+| `k3-com260-unitree-go2.json` | Go2 整机。运控和外设、VoiceKit、Intent、Omni Agent、快照、人员跟随、双目定位与 PCT/SCAN 导航 |
 
 ## 如何使用
 
@@ -45,20 +44,26 @@ mm
 
 生成的 wheel 位于 SDK 根目录下的 `output/staging/share/omni-agent/wheels/`。只需要语音服务时可以选择 `k3-com260-voicekit`。
 
-## Go2 与语音、智能组件一起构建
+## 构建 Go2 整机
 
-在 K3 上使用 Robotics manifest 的 `go2-agent` 组。准备好系统依赖后执行以下命令。需要自动安装缺失的系统依赖时，可使用 SDK 的 `AUTO_INSTALL_DEPS=yes`。
+在 K3 上使用 Robotics manifest 的 `go2-agent` 组。原先使用 `k3-com260-unitree-go2-agent` 的工作区同步后改选 `k3-com260-unitree-go2`。原先只下载运控分组的工作区，先用 `-g go2-agent` 重新执行 `repo init` 并同步，否则构建会报缺少组件。
+
+准备好系统依赖后执行以下命令。需要自动安装缺失的系统依赖时，可使用 SDK 的 `AUTO_INSTALL_DEPS=yes`。
 
 ```bash
 source build/envsetup.sh
-lunch k3-com260-unitree-go2-agent
+lunch k3-com260-unitree-go2
 m -j2
 sudo output/rootfs/bin/go2-agent install --fast-only
 ```
 
 使用完整的 `m`。`middleware/ros2/slam/spacemit-vslam` 的构建脚本负责相机、定位、导航和 `mpp_msgs`，随后编译 Go2 适配器和快照节点。`m -C` 跳过 ROS 2 阶段。生成的两个 wheel 位于 `output/rootfs/share/{omni-agent,spacemit-intent}/wheels/`，VoiceKit 和整机工具位于 `output/rootfs/bin/`。
 
-`--fast-only` 仅为首次安装生成本地语音配置。后续可按 [Go2 Agent 使用指南](https://github.com/spacemit-robotics/unitree-go2/blob/main/docs/omni-agent.md) 启用大模型和地点导航，无需重编译。导航模型、相机标定和场地地图单独准备。构建和安装均不启动服务。仅使用运控请选 `k3-com260-unitree-go2`。不同目标请使用独立的工作区或干净的构建输出。
+`m` 同时准备 YOLOv8n、AVTrack 和与导航共用的 LAS2。没有缓存时需联网下载权重和 Go 网关依赖。离线复用时请提前备齐依赖和模型，使用 `GO2_AGENT_OFFLINE=1` 让 Agent 校验已有资源。该选项只控制 Agent 的资源准备。
+
+`--fast-only` 生成本地语音配置，配好双目相机与标定即可用语音开启跟随。地点导航还需地图，使用学习特征地图时另备重定位模型。详见 [Go2 Agent 使用指南](https://github.com/spacemit-robotics/unitree-go2/blob/main/docs/omni-agent.md)。
+
+构建和安装均不启动服务。只用运控时，跳过 `go2-agent install`，按 [Go2 使用说明](https://github.com/spacemit-robotics/unitree-go2/blob/main/docs/usage.md)启动即可。不同目标请使用独立的工作区或干净的构建输出。
 
 ## JSON 字段说明
 

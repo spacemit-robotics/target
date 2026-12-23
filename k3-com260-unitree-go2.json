@@ -2,13 +2,17 @@
   "version": "1.0",
   "board": "k3-com260",
   "product": "unitree-go2",
-  "description": "Go2 ROS 2 application with Linux CPU inference and external SDK components",
+  "description": "Go2 locomotion, VoiceKit, Omni Agent, local intent recognition, navigation and stereo person following",
   "enabled_packages": [
     "components/model_zoo/rl",
     "components/peripherals/motor",
     "components/peripherals/imu",
     "components/peripherals/rc_receiver",
     "components/peripherals/led",
+    "components/model_zoo/intent",
+    "components/voice_kit",
+    "components/omni_agent",
+    "middleware/ros2/slam/spacemit-vslam",
     "application/ros2/unitree-go2"
   ],
   "enabled_package_options": {
@@ -32,10 +36,16 @@
       "enabled_drivers": [
         "drv_pwm_sysfs"
       ]
+    },
+    "application/ros2/unitree-go2": {
+      "enabled_integrations": [
+        "omni_agent",
+        "person_follow"
+      ]
     }
   },
   "options": {
-    "parallel_jobs": 4,
+    "parallel_jobs": 2,
     "auto_resolve_dependencies": true
   }
 }
