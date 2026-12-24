@@ -12,7 +12,6 @@
 | 文件 | 说明 |
 | ---- | ---- |
 | `k3-com260-minimal.json` | K3 COM260 板卡，最小配置 |
-| `k3-com260-voicekit.json` | K3 COM260 本地语音 SDK、命令行工具和服务。通过 `components/voice_kit/package.xml` 引入音频及五个语音模型组件 |
 | `k3-com260-kit-humanoid-unitree-g1.json` | 宇树 G1 实机运控、MuJoCo 仿真、VoiceKit、Intent 及 Omni Agent |
 | `k3-com260-kit-humanoid-linglong.json` | 灵龙人形机器人，MuJoCo 仿真与 whole_body 实机链 |
 | `k3-com260-lekiwi.json` | K3 COM260，lekiwi 产品配置 |
@@ -47,7 +46,19 @@ cd components/omni_agent
 mm
 ```
 
-生成的 wheel 位于 SDK 根目录下的 `output/staging/share/omni-agent/wheels/`。只需要语音服务时可以选择 `k3-com260-voicekit`。
+生成的 wheel 位于 SDK 根目录下的 `output/staging/share/omni-agent/wheels/`。
+
+## 单独构建 VoiceKit
+
+VoiceKit 同样按组件构建，无需选择板级目标。原先使用 `k3-com260-voicekit` 的工作区同步后，从 SDK 根目录执行以下命令。
+
+```bash
+source build/envsetup.sh
+cd components/voice_kit
+mm --with-deps
+```
+
+首次构建需要 `--with-deps`，它会先编译音频和五个语音模型组件。之后只改 VoiceKit 时用 `mm` 即可。命令行工具位于 `output/staging/bin/voicekit-cli`。
 
 ## 构建 Go2 整机
 
