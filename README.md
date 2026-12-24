@@ -13,6 +13,7 @@
 | ---- | ---- |
 | `k3-com260-minimal.json` | K3 COM260 板卡，最小配置 |
 | `k3-com260-voicekit.json` | K3 COM260 本地语音 SDK、命令行工具和服务。通过 `components/voice_kit/package.xml` 引入音频及五个语音模型组件 |
+| `k3-com260-kit-humanoid-unitree-g1.json` | 宇树 G1 实机运控、MuJoCo 仿真、VoiceKit、Intent 及 Omni Agent |
 | `k3-com260-kit-humanoid-linglong.json` | 灵龙人形机器人，MuJoCo 仿真与 whole_body 实机链 |
 | `k3-com260-lekiwi.json` | K3 COM260，lekiwi 产品配置 |
 | `k3-com260-diablo.json` | K3 COM260，diablo 产品配置 |
@@ -31,6 +32,10 @@ lunch k3-com260-minimal
 # 或通过环境变量（脚本/CI）
 BUILD_TARGET=k3-com260-minimal ./build/build.sh all
 ```
+
+## 构建 G1 语音组件
+
+用 Robotics manifest 的默认组同步工作区。仅同步人形分组的工作区还需补齐语音依赖。选择 `lunch k3-com260-kit-humanoid-unitree-g1` 后执行 `m`。VoiceKit 会按包依赖引入音频和五个语音模型组件。目标包含独立的 Intent 组件及 Omni Agent wheel，G1 包安装站点模板和启动器。构建不会修改现有站点、启用服务或授予运动控制权。双板部署仅在导航板运行 VoiceKit 和 Agent，连接运控板的操作服务。请按 G1 仓库 `integrations/omni_agent/README.md` 配置设备、模型和用户服务。
 
 ## 单独构建 Omni Agent
 
