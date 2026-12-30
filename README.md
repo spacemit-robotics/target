@@ -11,6 +11,7 @@
 
 | 文件 | 说明 |
 | ---- | ---- |
+| `k1-muse-pipro-microchick.json` | K1 MUSE Pi Pro 小鸡轮腿机器人，含实机控制、标定工具和网页遥控 |
 | `k3-com260-minimal.json` | K3 COM260 板卡，最小配置 |
 | `k3-com260-kit-humanoid-unitree-g1.json` | 宇树 G1 实机运控、MuJoCo 仿真、VoiceKit、Intent 及 Omni Agent |
 | `k3-com260-kit-humanoid-linglong.json` | 灵龙人形机器人，MuJoCo 仿真与 whole_body 实机链 |
@@ -31,6 +32,18 @@ lunch k3-com260-minimal
 # 或通过环境变量（脚本/CI）
 BUILD_TARGET=k3-com260-minimal ./build/build.sh all
 ```
+
+## 构建 Microchick
+
+使用默认工作区或 `core,microchick` 组，在 SDK 根目录执行以下命令。
+
+```bash
+source build/envsetup.sh
+lunch k1-muse-pipro-microchick
+m
+```
+
+运行目录为 `output/rootfs`。在 K1 上用 `output/rootfs/bin/microchick-check status` 查看本机标定。首次使用先按 `application/native/microchick/docs/bringup.md` 检查接线并标定，再运行 `output/rootfs/bin/microchick serve`。模型及 Python 依赖由应用构建脚本准备，K1 系统需提供 Python 3 和 NumPy。
 
 ## 构建 G1 语音组件
 

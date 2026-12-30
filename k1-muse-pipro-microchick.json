@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "board": "k1-muse-pipro",
+  "product": "microchick",
+  "description": "K1 MUSE Pi Pro - Microchick wheel-legged robot",
+  "enabled_packages": [
+    "application/native/microchick"
+  ],
+  "options": {
+    "parallel_jobs": 4,
+    "auto_resolve_dependencies": true
+  }
+}
